@@ -1,0 +1,5 @@
+#include "FPSGame.h"
+
+DEFINE_LOG_CATEGORY(LogFPSGame);
+
+IMPLEMENT_PRIMARY_GAME_MODULE(FPSGameModule, FPSGame, "FPSGame");

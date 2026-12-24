@@ -1,0 +1,13 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+*.sln
+*.vcxproj*
+.vs/
+.env
+*.local
+__pycache__/
+*.pyc
+*.log
+Thumbs.db

@@ -1,0 +1,25 @@
+Ты — старший UE5 C++/Python-инженер. Работай в проекте D:\gamm (UE 5.9.0, «Соль и Дуб» / Salt & Oak). Проект — ASCII-путь обязателен. Прочитай D:\gamm\START_NEW_SESSION.md и D:\gamm\HANDOFF.md, затем Docs\SaltAndOak_GDD_RU.md, Docs\Pitch_RU.md, Docs\Balance_VerticalSlice_RU.md.
+
+ЦЕЛЬ: довести до рабочего вертикального среза мини-игру камбуза (резка овощей на доске с учётом качки корабля и удержания левой рукой) и доказать её работу логами и автотестом.
+
+УЖЕ ЕСТЬ В КОДЕ (не сломай):
+- Source/FPSGame/KitchenPrepComponent.h/.cpp — UKitchenPrepComponent (StartPrep/CancelPrep/SetBracing/ApplyCutStroke/SetShipTiltDeg, делегаты OnPrepProgressChanged/OnPrepFinished, тик включается только в StartPrep и выключается в Idle/Done).
+- Source/FPSGame/GalleyPrepTable.h/.cpp — AGalleyPrepTable (IInteractable), запускает/отменяет StartPrep через FindComponentByClass<UKitchenPrepComponent>().
+- FPSCharacter: KitchenPrep (CreateDefaultSubobject), CachedShipRoot с ShipSearchCooldown=1с, приём крена из AShipRoot в Tick (SetShipTiltDeg(ShipRot.Pitch, ShipRot.Roll) — у AShipRoot rotator Pitch = боковая качка, Roll = продольная), ЛКМ при Cutting/Slipping идёт в ApplyCutStroke и глушит огонь, BraceAction + legacy-действие "Brace" (ПКМ) = SetBracing.
+- SwimZone.cpp и вода: лог "Swim state:" переведён в Verbose, safety net и выход из MOVE_Swimming сохранены.
+
+ЧТО СДЕЛАТЬ (по порядку, с проверкой каждого шага):
+1. Собери FPSGameEditor Win64 Development командой Build.bat (D:\gamm\FPSGame.uproject, -WaitMutex -NoHotReload). Перед сборкой закрой процессы UnrealEditor.exe проекта FPSGame. Исправь все ошибки компиляции и линковки.
+2. Интегрируй стол камбуза в сцену: в Content/Python/build_deck_test_scene.py заспавни AGalleyPrepTable на столе камбуза (мир ~1660, 330, 250 — сверь по коду корабля, палуба форкасла +250), включи на нём UKitchenPrepComponent с нужными параметрами. Пересобери DeckTestLevel ТОЛЬКО полным редактором offscreen: UnrealEditor.exe D:\gamm\FPSGame.uproject -ExecutePythonScript=D:/gamm/Content/Python/build_deck_test_scene.py -RenderOffScreen -unattended -nosplash -nopause. Жди в логе "[DeckTest] Baku ship meshes spawned" и "DECK_TEST_OK".
+3. Приведи качку к играбельности без смены канона: сейчас амплитуда AShipRoot (до ~6 при StormIntensity=2) ниже SlipThresholdDeg=10, поэтому снос не наступает. Не меняй документацию/канон: подбери параметры так, чтобы при StormIntensity около 1.0–1.5 (шторм) продукт реально уезжал без удержания, а с зажатой ПКМ оставался на доске; при спокойном море (StormIntensity<=0.3) не двигался. Параметры вынеси в EditAnywhere с комментариями. Обоснуй выбор числами в ответе.
+4. Напиши автоматический тест (UE Python для offscreen-редактора или C++ Exec-команда по образцу -SwimTest/AUTOSWIMTEST в FPSCharacter) для 3 сценариев: спокойное море (ItemOffset≈0, прогресс растёт), шторм без удержания (ItemOffset растёт к краю, прогресс падает после срыва), шторм с удержанием (ItemOffset мал, прогресс растёт без штрафа). Тест должен печатать чёткие маркеры PASS/FAIL в лог и не зависеть от ручного ввода (можно вызывать методы компонента напрямую через BlueprintCallable/Reflection). Учти: при старте offscreen-редактора complex-as-simple коллизия v2 «спит», будить меши через StaticMeshEditorSubsystem.get_convex_collision_count (как в probe_routes2.py).
+5. Проверь в -game (DeckTestLevel) через запуск процесса и чтение Saved/Logs/FPSGame.log: вход в мини-игру по E у стола, снос/удержание, отсутствие предупреждений "underwater post process material not found" и спама "Swim state:". Для скриншотов окна игры используй только Tools/desktop_ctl.py shotwin; личные окна пользователя не трогай.
+6. Не дублируй лишние проходы по 1182 мешам: кэшируй результаты, не вызывай list_assets/load_asset в цикле повторно без нужды, не гоняй TActorIterator каждый кадр.
+7. После каждого пройденного этапа обновляй D:\gamm\START_NEW_SESSION.md и D:\gamm\HANDOFF.md (кратко, с датой, что проверено и какими логами). Ничего не деплой и не пушь без просьбы; коммит — только по запросу.
+
+КРИТЕРИИ ГОТОВНОСТИ:
+- Сборка Succeeded, 0 ошибок.
+- Сцена собрана, AGalleyPrepTable стоит на камбузе, взаимодействие по E работает.
+- Автотест печатает PASS по всем 3 сценариям, логи приложены.
+- В -game проверено: спокойное море / шторм без удержания / шторм с ПКМ.
+- START_NEW_SESSION.md и HANDOFF.md актуальны, пути D:\gamm.
