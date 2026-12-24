@@ -1,6 +1,19 @@
 # Handoff — 24.12.2026 (канон: `D:\gamm`)
 
-## Статус 24.12 (вечер)
+## АКТУАЛЬНО (24.12.2026, вечер) — читать первым
+
+Подробности — в блоке «АКТУАЛЬНОЕ СОСТОЯНИЕ НА 24.12.2026 (вечер)» в `START_NEW_SESSION.md`.
+
+- **GitHub:** публичный репозиторий https://github.com/inos89/salt-and-oak (ветка `main`, аккаунт `inos89`). Портативные инструменты: `D:\Tools\MinGit\cmd\git.exe`, `D:\Tools\gh_2.108.0\bin\gh.exe`; перед git-командами `$env:PATH = "D:\Tools\gh_2.108.0\bin;D:\Tools\MinGit\cmd;" + $env:PATH`. Обновление: `git add -A`, `git commit -m "..."`, `git push`.
+- **C++ собран чисто** (`FPSGameEditor Win64 Development`, `BUILD_EXIT=0`, 29 actions) — в сборке `UGalleonMotionComponent`, `AShipRoot`, `ASwimZone`, `AFPSCharacter`.
+- **Плавание проверено:** `-game -windowed -ResX=960 -ResY=540 -SwimTest -log` → `AUTOSWIMTEST SUMMARY t=15.0 inWater=1 mode=4 swimming=1 waterFrames=996 swimFrames=996 rel=[-141..111] avgRel=-15 immersion=[0.00..1.00] air=95`; весь прогон `mode=4`, один вход в воду, без ошибок. Выход из воды ещё не проверялся.
+- **GLB v2 run3** переимпортирован + complex-as-simple (`imported_object_paths=1182`, `meshes to fix: 1182`); probe после run3 ещё не перепрогонялся.
+- **CC0-ассеты:** скачаны 6 наборов 2K PBR-текстур (`AssetsGenerated/Ship/Textures/T_CC0_*_{BC,N,ORM}.png`) и 15 из 16 prop-GLB (`AssetsGenerated/Props/*.glb`; не хватает `rock_face_01` — повторить `python Tools/fetch_cc0_assets.py --only props`), манифест `AssetsGenerated/cc0_manifest.json`.
+- **Импорт CC0 в UE написан, но не запускался:** `Content/Python/import_cc0_assets.py` (текстуры → `/Game/Ship/Textures`, GLB → `/Game/Ship/Props`, complex-as-simple, сводка `%TEMP%\opencode\cc0_import_summary.json`).
+- **Следующие шаги:** докачать `rock_face_01` → запустить `import_cc0_assets.py` offscreen → подключить CC0-материалы и пропы в `Content/Python/build_deck_test_scene.py` → пересобрать сцену offscreen → прогнать `probe_routes2.py` → визуальная проверка в `-game` → обновить доки и запушить.
+- Кириллицу в доки писать только UTF-8 (edit/write tool или UTF-8 файл-скрипт + `python -X utf8`); PowerShell here-string в `python -` портит её в `?`.
+
+## Статус 24.12 (вечер) — ИСТОРИЯ (до сборки; см. «АКТУАЛЬНО» выше)
 - `KitchenPrepComponent`: `SlipThresholdDeg=1.5f`, `SlipAccelPerDeg=28.f`, `BraceDamping=0.85f`.
 - `GalleyPrepTable`: без собственного `UKitchenPrepComponent` — состояние живёт на `AFPSCharacter`.
 - `AFPSCharacter::TestKitchenPrep()` (Exec): 3 сценария, в лог пишется `KITCHEN_TEST_SCENARIO_1/2/3: PASS/FAIL`.

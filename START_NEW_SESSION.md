@@ -2,11 +2,64 @@
 
 ## GitHub (24.12.2026)
 
-- ????????? ???????????: https://github.com/inos89/salt-and-oak (????? `main`).
-- ?????? 24.12.2026: ~3000 ??????, ~638 ?? (`Source`, `Config`, `Content`, `AssetsGenerated`, `Tools`, `Docs`, `README.md`, handoff-????). `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/`, `__pycache__/` ????????? ????? `.gitignore`.
-- ?? ???? ?????? ??????????? ??????????? Git (`D:\Tools\MinGit`) ? GitHub CLI (`D:\Tools\gh_2.108.0`), ???????? `gh auth login` ??? ????????? `inos89`; credential helper ???????? ? `~/.gitconfig`.
-- ?????????? ???????????: `$env:PATH = "D:\Tools\gh_2.108.0\bin;D:\Tools\MinGit\cmd;" + $env:PATH`, ????? `git add -A`, `git commit -m "..."`, `git push`.
-- ??? Gemini ????? ???????? ? ????? ?? ????????? ?????? ?? ??????????? (??? ????? ??????????? GitHub-??????????? ? Gemini).
+- Публичный репозиторий: https://github.com/inos89/salt-and-oak (ветка `main`), аккаунт `inos89`.
+- Залито 24.12.2026: ~3000 файлов, ~638 МБ (`Source`, `Config`, `Content`, `AssetsGenerated`, `Tools`, `Docs`, `README.md`, handoff-доки). `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/`, `__pycache__/` исключены через `.gitignore`; секретов/ключей в репозитории нет.
+- На этой машине установлены портативные Git (`D:\Tools\MinGit`, 2.56.1) и GitHub CLI (`D:\Tools\gh_2.108.0\bin\gh.exe`, 2.108.0); выполнен `gh auth login` под `inos89`; credential helper прописан в `~/.gitconfig` (`gh auth git-credential`).
+- Обновление репозитория: `$env:PATH = "D:\Tools\gh_2.108.0\bin;D:\Tools\MinGit\cmd;" + $env:PATH`, затем `git add -A`, `git commit -m "..."`, `git push`.
+- Как Gemini работать с игрой: дать ссылку на публичный репозиторий (чтение) или подключить GitHub-репозиторий в Gemini (Apps/Extensions → GitHub) / добавить collaborator или fine-grained PAT для записи. Файлы для постановки задач: `Docs/GeminiTasks/` (`README.md`, `TASK_01_water_swim_review.md`).
+- Коммиты: `b5a75b5` initial commit, `d04af8c` docs (GitHub section).
+
+## АКТУАЛЬНОЕ СОСТОЯНИЕ НА 24.12.2026 (вечер) — читай первым
+
+**Кратко:** C++ собран чисто, плавание проверено в `-game` (`-SwimTest`), GLB v2 переимпортирован (run3, 1182 меша) с фиксом коллизий. CC0-ассеты (6 наборов 2K-текстур + 15 из 16 prop-GLB) скачаны и лежат в `AssetsGenerated/`. Скрипт импорта `Content/Python/import_cc0_assets.py` написан, но **ещё не запускался**; `build_deck_test_scene.py` под CC0-материалы/пропы **ещё не правился**; сцена после run3 **не пересобиралась**; probe после run3 **не перепрогонялся**. Всё, что ниже этого блока (записи 23.12–24.12) — история; актуальны только те пункты, что не противоречат этому блоку.
+
+### Сделано и проверено
+1. **C++ редактор собран чисто:** `BUILD_EXIT=0`, 29 actions, только старое предупреждение плагина Fab. В сборку вошли правки `UGalleonMotionComponent`, `AShipRoot`, `ASwimZone`, `AFPSCharacter` (вода/плавание, `-SwimTest`).
+   Команда: `& 'C:\Users\inos8\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat' FPSGameEditor Win64 Development "-Project=D:\gamm\FPSGame.uproject" -WaitMutex`
+2. **Swim-тест пройден** (`UnrealEditor.exe D:\gamm\FPSGame.uproject -game -windowed -ResX=960 -ResY=540 -SwimTest -log`, ~38 с):
+   - `SWIMZONE: water body already has waves 508 cm max`; `SWIMZONE SwimZone_0: gameplay column 400000x400000 cm, depth 4000, water body=WaterBodyOcean_0, volume=ok`; `Player water zones discovered: 1`;
+   - `SwimTest: dropped above open water SwimZone_0 at (0, 1500), surface Z=-582`; один `Player entered water zone SwimZone_0`;
+   - `AUTOSWIMTEST SUMMARY t=15.0 inWater=1 mode=4 swimming=1 waterFrames=996 swimFrames=996 rel=[-141..111] avgRel=-15 immersion=[0.00..1.00] air=95`;
+   - весь 15-секундный прогон `Swim state: mode=4` (MOVE_Swimming), без `Water volume was lost` и фатальных ошибок.
+   - **Не проверено:** выход из воды (на берег/трап) в этом прогоне.
+3. **GLB v2 (run3) переимпортирован + фикс коллизий:** offscreen-редактор вышел с кодом 0; в `D:\gamm\Saved\Logs\FPSGame.log` — `imported_object_paths=1182`, `meshes to fix: 1182` (лог обрезан до финальной строки `collision fix done` — при сомнениях перепроверить лог). В run3 вошли фиксы маршрутов из генератора (фок-ванты/парус, полоса камбуза, двери); **probe после run3 ещё не перепрогонялся**.
+4. **CC0-ассеты скачаны** (`Tools/fetch_cc0_assets.py`, `FETCH_EXIT=0`, манифест `AssetsGenerated/cc0_manifest.json`):
+   - 6 наборов 2K PBR-текстур (18 PNG, 2048×2048 RGB, проверено) в `AssetsGenerated/Ship/Textures/T_CC0_*_{BC,N,ORM}.png` + `README_CC0.md`; контакт-лист `C:\Users\inos8\AppData\Local\Temp\opencode\cc0_bc_sheet.png`;
+     - `T_CC0_DeckPlanks` — Poly Haven `weathered_brown_planks`
+     - `T_CC0_DarkWood` — Poly Haven `medieval_wood`
+     - `T_CC0_IronRust` — AmbientCG `Metal064`
+     - `T_CC0_Canvas` — AmbientCG `Fabric030`
+     - `T_CC0_Sand` — AmbientCG `Ground054`
+     - `T_CC0_Stone` — AmbientCG `Rock058`
+     - Каналы: `_BC` sRGB; `_N` DirectX normal (flip_green=False); `_ORM` = R AO, G Roughness, B Metal. Лицензия всех — CC0 1.0 Universal.
+   - 15 из 16 prop-GLB в `AssetsGenerated/Props/` (2–13 МБ; `wooden_barrels_01.glb` 22 МБ — мульти-материал/мульти-меш; `treasure_chest` 5 мешей; `wooden_bucket_01` 2 меша; `wine_barrel_01` 4 меша) + `README_CC0.md`. **Не скачан:** `rock_face_01` (сетевой сбой DNS/10054 при `rock_face_01_arm_2k.jpg`) → повторить `python Tools/fetch_cc0_assets.py --only props` (кэш в `%TEMP%\opencode\cc0_cache`), сверить `props=16` в манифесте.
+   - Полный список пропов (16): `wooden_barrels_01`, `wine_barrel_01`, `wooden_crate_01`, `wooden_crate_02`, `CheeseBox_01`, `wooden_lantern_01`, `brass_diya_lantern`, `rock_07`, `rock_09`, `rock_face_01`, `brass_pan_01`, `brass_pot_01`, `wooden_spoon`, `wooden_bucket_01`, `ceramic_pot`, `treasure_chest`.
+   - Poly Haven отдаёт glTF+внешние файлы (не .glb) — `pack_gltf_to_glb` в `Tools/fetch_cc0_assets.py` упаковывает .bin/текстуры в самодостаточный `.glb`.
+5. **Написан импорт CC0 в UE (ещё не запускался):** `Content/Python/import_cc0_assets.py`
+   - текстуры `T_CC0_*.png` → `/Game/Ship/Textures` (BC sRGB Default, N `TC_NORMALMAP` flip_green=False, ORM `TC_MASKS`);
+   - все `AssetsGenerated/Props/*.glb` → `/Game/Ship/Props` через `AssetImportTask`/Interchange (ассеты лягут в подпапки от имени сцены GLB: `/Game/Ship/Props/<id>/StaticMeshes`, `/Materials`, `/Textures` — проверить по summary);
+   - всем StaticMesh под `/Game/Ship/Props` ставит complex-as-simple и убирает hull-коллизии;
+   - пишет сводку `%TEMP%\opencode\cc0_import_summary.json` (пути мешей, bounds, слоты материалов, списки ассетов по типам).
+   - Запуск: `UnrealEditor.exe D:\gamm\FPSGame.uproject -ExecutePythonScript=D:/gamm/Content/Python/import_cc0_assets.py -RenderOffScreen -unattended -nosplash -nopause` (скрипт сам вызывает `quit_editor`); в логе искать `[CC0Import]`.
+   - Статус на момент записи: в `Content/Ship/Textures` CC0-текстур ещё нет, папки `Content/Ship/Props` ещё нет, `cc0_import_summary.json` ещё нет.
+
+### В работе / следующие шаги (CC0)
+1. Докачать `rock_face_01` (`python Tools/fetch_cc0_assets.py --only props`), проверить `props=16` в манифесте.
+2. Запустить `import_cc0_assets.py` offscreen, разобрать `Saved/Logs/FPSGame.log` (`[CC0Import]`) и `%TEMP%\opencode\cc0_import_summary.json` (имена мешей, bounds, слоты; понять, сделал ли Interchange текстурированные материалы или их надо переопределять CC0-материалами в сцене).
+3. Поправить `Content/Python/build_deck_test_scene.py`:
+   - CC0-материалы через `make_textured_material` (L23–76): `M_DeckPlanksCC0` (`T_CC0_DeckPlanks`), `M_DarkWoodCC0` (`T_CC0_DarkWood` — корпус/тёмное дерево, `wood_dark`/WoodDark), `M_IronRustCC0` (`T_CC0_IronRust` — `IronDark`), `M_CanvasCC0` (`T_CC0_Canvas` → `baku_mats["canvas"]`/SailCanvas), `M_StoneCC0` (`T_CC0_Stone` → BallastStone/Brick fallback); `M_Seabed` (L133–176) пересобрать как смесь `T_CC0_Sand` + `T_CC0_Stone` по noise (fallback — старая процедурная схема);
+   - заспавнить CC0-пропы (цеплять к `ship_root`), места вне полос probe: бочки/ящики в закутке лазарета `(25,390)` / погодная палуба порт-корма около `(-800,480)`; CC0-бочки на баке в твиндеке правого борта ~`(2350,-150,0)`/`(2600,-200,0)`; фонари в лазарете/у стола; утварь камбуза на разделочном столе `(1660,-330, z≈90)` и у очага `(1850,-30)`, но не на полосе y=+131 (x 1560..2150); камни острова — центр `(36000,0)`, радиус 11000, Z из `Content/Python/Data/seabed_heightmap.f64` (1009×1009, квад 400 см, row-major `Y*Res+X`);
+   - сохранить прежние решения: структура `slot_mat_map`/`baku_mats` (L277–290, L549–564), 15 дефолтных материалов Interchange, `GlassWarm`/`LanternGlow` по умолчанию, `ImpartBase` только X/Y, substepping в `DefaultEngine.ini`, `UGalleonMotionComponent`.
+4. Пересобрать сцену offscreen (`build_deck_test_scene.py`, ждать `[DeckTest] Baku ship meshes spawned: ...` и `DECK_TEST_OK actors=...`), проверить отсутствие предупреждений сборки материалов и число проп-актёров.
+5. Прогнать `C:\Users\inos8\AppData\Local\Temp\opencode\probe_routes2.py` offscreen (результат писать в temp-файл) — подтвердить фиксы run3 (фок-ванты/парус, полоса камбуза, двери) и что новые пропы не блокируют полосы; при необходимости подвинуть пропы/полосы.
+6. Обновить `START_NEW_SESSION.md` + `HANDOFF.md`, закоммитить и запушить в GitHub (`git add -A`, `git commit`, `git push`).
+7. Визуальная проверка в `-game`: палубы с CC0-текстурами, пропы, вода/остров, нырок/выход из воды, трап, шторм-финал (Founder ~40 с).
+
+### Незакрытые посторонние запросы (уточнить у пользователя)
+- `npm install -g freebuff` и «Add the OpenRouter API …» (OpenRouter docs, `OPENROUTER_API_KEY`, `@openrouter/sdk`) — к этому C++/UE-проекту не относятся, не сделаны; похоже на случайно вставленный текст. Спросить, нужно ли.
+
+### Грабли записи доков
+- `START_NEW_SESSION.md`/`HANDOFF.md` — только UTF-8. Не вставлять кириллицу в Python через PowerShell here-string (`@'...'@ | python -`): консольная кодировка портит её в `?` (так был испорчен первый вариант GitHub-секции). Писать через edit/write tool или запускать UTF-8 файл-скрипт с `python -X utf8`.
 
 Дата состояния: 24.12.2026. **Прочитай этот файл первым.** Сводка и команды — в `HANDOFF.md`.
 
@@ -169,12 +222,9 @@ Start-Process 'C:\Users\inos8\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEdit
 
 ## Ближайшие шаги (приоритет)
 
-1. **Корабль v2 — починить препятствия на маршрутах (СЕЙЧАС):** см. список «НАСТОЯЩИЕ ПРЕПЯТСТВИЯ» в блоке probe выше. Порядок: (а) прочитать `Tools/baku_galleon_v2.js` строки 500–934 (ванты `Shroud_Fore_*`, `SlavePen_*`/`SlavePen_Door`/`SlavePen_Ring_3`, `HangingLantern_*`, `Mast_Fore_Broken`, пушки/станки, мебель) и поправить генератор (ванты наружу; створку SlavePen открыть/убрать из проёма, кольцо поднять; фонарь ют-каюты поднять ≥+173 над полом; при необходимости сдвинуть форе-мачту или дверь камбуза) → перегенерировать `& "$env:LOCALAPPDATA\baku\bin\ba.cmd" --session galleon script Tools/baku_galleon_v2.js --root AssetsGenerated/Ship/Baku_v2` из `C:\Dev\FPS_Unreal` (~3 мин) → реимпорт `galleon_v2.glb` тем же `reimport_fix_v2.py` (~2 мин, лог `[BakuV2Fix] collision fix done: ok=...`) — **внимание: после реимпорта снова сделать фикс complex-as-simple в том же скрипте**; (б) перенести `CannonActor_Test` в `build_deck_test_scene.py` (сейчас (−1000,480,0) yaw 0 блокирует подход к квартердек-трапу: `to quarter stair 1` (−950..−1070, y=300) — увести корму/наружу, напр. (−1500, −520, 0) или в другое свободное место вне полос трапов); (в) пересобрать сцену offscreen-редактором (~1.5–3 мин, ждать `[DeckTest] Baku ship meshes spawned: 1179` + `DECK_TEST_OK actors=...` + `quit_editor requested`); (г) переписать `probe_routes2.py` с реалистичными точками (старт с верхней ступени/низа трапа, полосы орудийной |y|≈180–220, обход мебели; пороги 5 см и ступени считать step-up) и прогнать; ожидать `CLEAR` на всех маршрутах: погодная (нос/корма/оба борта/вокруг грот-мачты/кабестана/шлюпки/битенгов), главный трап вниз/вверх (weather↔gun↔hold), орудийная обе полосы + выходы к боковым трапам, трюм через SlavePen до носа/кормы, квартердек (с трапа к двери салона), салон (от двери к столу/койкам/окнам), ют (трап → дверь ют-каюты → внутри), бак (трап → дверь камбуза → внутри → к носу), все три двери створками; (д) запустить `-game`, пройти ключевые маршруты с `desktop_ctl`/`shotwin`/скриншотами (проверить, что персонаж ходит по трапам, не проваливается, двери/проёмы проходимы), проверить трап, `SwimTest`, шторм (Founder ~40 с).
-2. **Текстуры/материалы v2:** дефолтные материалы Interchange (`/Game/Ship/BakuMeshes/galleon_v2/Materials/*`) плоские — либо сгенерировать текстурированные материалы по именам слотов (15 шт., переиспользуя `T_Ship_*`/`T_Galleon_Trim_*`), либо в `build_deck_test_scene.py` маппить слоты по имени материала меша на `M_*Gemini`/`MI_Ship_*` (сейчас маппинг только по имени меша, 1 слот).
-3. **Собрать C++ с правками воды** (правки в `SwimZone.cpp` уже внесены, но не скомпилированы — в `-game` 21:53 ещё старый бинарник): закрыть UnrealEditor проекта → `Build.bat FPSGameEditor Win64 Development -Project="C:\Dev\FPS_Unreal\FPSGame.uproject" -WaitMutex -NoHotReload`. Затем проверить в `-game`: `slope`/`surface` меняются (волны, `IncludeWaves`), нет `underwater post process material not found` (путь `_Custom`), `SwimTest` (сейчас (0,1500) — у борта v2; лучше (0, 2500)).
-4. **Визуальная проверка воды/террейна:** горизонт/волны/остров на +X ~360 м, цвет/яркость (сцена сумрачная — `SkyLight` real-time capture/интенсивность, `ExponentialHeightFog`). Нырок → `headUnder=1`/air↓, Space → air↑, подъём по трапу на (950,−694).
-5. Снять отладочный лог `Swim state` (или в Verbose) после проверки; оставить `Water safety net`.
-6. Шторм-финал: визуал дождя/молний, проверка HUD-баннеров и концовок; инвентарь/крафт по `Crafting_RU.md`; рационирование воды; NPC/Smart Objects; концепт-батчи Gemini при обновлении квоты.
+**Актуальный список — в блоке «АКТУАЛЬНОЕ СОСТОЯНИЕ НА 24.12.2026 (вечер)» в начале файла** (CC0: докачать `rock_face_01` → импорт `import_cc0_assets.py` → правка `build_deck_test_scene.py` → пересборка сцены → probe → визуальная проверка в `-game` → коммит/пуш).
+
+Исторические шаги 23.12 (корабль v2, препятствия маршрутов, сборка C++, вода) — выполнены: C++ собран, swim-тест пройден, GLB run3 переимпортирован, фиксы маршрутов в генераторе внесены; осталось перепрогнать probe.
 
 ### Старые заметки по воде (из прошлой сессии, актуальность сохраняется)
 1. Если вода всё ещё не видна: `#if WITH_EDITOR` fallback в `ASwimZone::BeginPlay` — вызвать `UWaterBodyComponent::UpdateWaterBodyRenderData()` (public WATER_API под `#if WITH_EDITOR`, доступно в editor-бинарнике `-game`), / проверить наличие `WaterInfoMesh_N` и уровень воды в сцене.
