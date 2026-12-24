@@ -4,7 +4,7 @@
 
 - Публичный репозиторий: https://github.com/inos89/salt-and-oak (ветка `main`), аккаунт `inos89`.
 - Залито 24.12.2026: ~3000 файлов, ~638 МБ (`Source`, `Config`, `Content`, `AssetsGenerated`, `Tools`, `Docs`, `README.md`, handoff-доки). `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/`, `__pycache__/` исключены через `.gitignore`; секретов/ключей в репозитории нет.
-- На этой машине установлены портативные Git (`D:\Tools\MinGit`, 2.56.1) и GitHub CLI (`D:\Tools\gh_2.108.0\bin\gh.exe`, 2.108.0); выполнен `gh auth login` под `inos89`; credential helper прописан в `~/.gitconfig` (`gh auth git-credential`).
+- На этой машине установлены: **полный Git for Windows с Git Bash** (PortableGit 2.56.1) в `C:\Users\inos8\AppData\Local\Programs\Git` — `bin\bash.exe`, `git-bash.exe`, `cmd\git.exe`; папки `Git\cmd` и `Git\bin` добавлены в пользовательский PATH (новые терминалы видят `bash`, `git`, `git-bash`; проверено `bash -lc 'git --version'`). Дополнительно есть `D:\Tools\MinGit` (2.56.1, без bash) и GitHub CLI `D:\Tools\gh_2.108.0\bin\gh.exe` (2.108.0); выполнен `gh auth login` под `inos89`; credential helper прописан в `~/.gitconfig` (`gh auth git-credential`).
 - Обновление репозитория: `$env:PATH = "D:\Tools\gh_2.108.0\bin;D:\Tools\MinGit\cmd;" + $env:PATH`, затем `git add -A`, `git commit -m "..."`, `git push`.
 - Как Gemini работать с игрой: дать ссылку на публичный репозиторий (чтение) или подключить GitHub-репозиторий в Gemini (Apps/Extensions → GitHub) / добавить collaborator или fine-grained PAT для записи. Файлы для постановки задач: `Docs/GeminiTasks/` (`README.md`, `TASK_01_water_swim_review.md`).
 - Коммиты: `b5a75b5` initial commit, `d04af8c` docs (GitHub section).

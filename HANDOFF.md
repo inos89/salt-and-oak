@@ -4,7 +4,7 @@
 
 Подробности — в блоке «АКТУАЛЬНОЕ СОСТОЯНИЕ НА 24.12.2026 (вечер)» в `START_NEW_SESSION.md`.
 
-- **GitHub:** публичный репозиторий https://github.com/inos89/salt-and-oak (ветка `main`, аккаунт `inos89`). Портативные инструменты: `D:\Tools\MinGit\cmd\git.exe`, `D:\Tools\gh_2.108.0\bin\gh.exe`; перед git-командами `$env:PATH = "D:\Tools\gh_2.108.0\bin;D:\Tools\MinGit\cmd;" + $env:PATH`. Обновление: `git add -A`, `git commit -m "..."`, `git push`.
+- **GitHub:** публичный репозиторий https://github.com/inos89/salt-and-oak (ветка `main`, аккаунт `inos89`). **Git Bash установлен:** полный Git for Windows (PortableGit 2.56.1) в `C:\Users\inos8\AppData\Local\Programs\Git` (`bin\bash.exe`, `git-bash.exe`), `Git\cmd` и `Git\bin` добавлены в пользовательский PATH. Дополнительно: `D:\Tools\MinGit\cmd\git.exe`, `D:\Tools\gh_2.108.0\bin\gh.exe` (если `gh` не в PATH — `$env:PATH = "D:\Tools\gh_2.108.0\bin;" + $env:PATH`). Обновление: `git add -A`, `git commit -m "..."`, `git push`.
 - **C++ собран чисто** (`FPSGameEditor Win64 Development`, `BUILD_EXIT=0`, 29 actions) — в сборке `UGalleonMotionComponent`, `AShipRoot`, `ASwimZone`, `AFPSCharacter`.
 - **Плавание проверено:** `-game -windowed -ResX=960 -ResY=540 -SwimTest -log` → `AUTOSWIMTEST SUMMARY t=15.0 inWater=1 mode=4 swimming=1 waterFrames=996 swimFrames=996 rel=[-141..111] avgRel=-15 immersion=[0.00..1.00] air=95`; весь прогон `mode=4`, один вход в воду, без ошибок. Выход из воды ещё не проверялся.
 - **GLB v2 run3** переимпортирован + complex-as-simple (`imported_object_paths=1182`, `meshes to fix: 1182`); probe после run3 ещё не перепрогонялся.
